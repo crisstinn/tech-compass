@@ -90,6 +90,15 @@ def mapa(resultado, pais, columna):
     df["dif_media"] = df["nota"] - media
     df["dif_lider"] = df["nota"] - lider
 
+    # Frases que se leen solas en la ficha del mapa
+    nombre_lider = df.loc[df["nota"].idxmax(), "nombre"]
+    df["frase_media"] = [
+        f"{abs(d):.2f} puntos {'por encima' if d >= 0 else 'por debajo'} de la media de la UE ({media:.2f})"
+        for d in df["dif_media"]]
+    df["frase_lider"] = [
+        f"Es el 1º del ranking" if d == 0 else f"{abs(d):.2f} puntos menos que el 1º ({nombre_lider})"
+        for d in df["dif_lider"]]
+
     if columna == "grupo":
         # Colores por grupo (categorías), con leyenda
         fig = px.choropleth(df.sort_values("grupo"), locations="pais", color="grupo",
@@ -106,12 +115,12 @@ def mapa(resultado, pais, columna):
         colorbar=dict(title=columna if columna != "nota" else "Nota", thickness=12,
                       tickvals=[0, 25, 50, 75, 100],
                       ticktext=["0 bajo", "25", "50 medio", "75", "100 alto"]),
-        customdata=df[["nombre", "nota", "puesto", "dif_media", "dif_lider"]],
+        customdata=df[["nombre", "nota", "puesto", "frase_media", "frase_lider"]],
         hovertemplate=("<b>%{customdata[0]}</b><br>"
                        "Nota global: %{customdata[1]:.2f} / 100<br>"
                        "Puesto: %{customdata[2]} de 27<br>"
-                       "Vs. media UE: %{customdata[3]:+.2f}<br>"
-                       "Vs. líder: %{customdata[4]:+.2f}<extra></extra>"),
+                       "%{customdata[3]}<br>"
+                       "%{customdata[4]}<extra></extra>"),
     ))
     return _decorar_mapa(fig, df, pais)
 
