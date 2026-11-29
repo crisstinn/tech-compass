@@ -26,6 +26,16 @@ para ella: el ranking se adapta a sus prioridades y explica por qué cada país 
 - Que el usuario decida qué le importa más (talento, innovación, costes o entorno) y vea el ranking al momento.
 - Usar datos oficiales y públicos, descargados automáticamente.
 
+## Plan de trabajo
+
+- [x] Elegir los indicadores y las fuentes de datos
+- [x] Descarga automática desde Eurostat y Banco Mundial
+- [x] Cálculo del índice con pesos ajustables
+- [x] App interactiva con ranking, mapa y perfil por país
+- [x] Despliegue en Render
+- [x] Mejoras de diseño: mapa interactivo, podio, perfiles de empresa
+- [x] Clustering de países y API REST
+
 ## Funcionalidades
 
 - **Pesos ajustables** por pilar (talento, innovación, costes y entorno) y **perfiles de empresa**
@@ -69,6 +79,15 @@ los próximos pasos.
   comprime las notas de los demás.
 - Son 8 indicadores: es una aproximación, no un análisis exhaustivo de cada país.
 
+## Próximos pasos
+
+- Añadir más indicadores (fiscalidad, capital riesgo, conectividad 5G…) y ampliar a otros países de Europa
+- Usar varios años de datos para ver la evolución de cada país
+- Actualizar los datos automáticamente cada cierto tiempo
+- Comparar varios países a la vez
+- **Versión para personas**: el mismo enfoque para quien busca a qué país irse a trabajar o vivir
+  (salarios, coste de vida, vivienda, calidad de vida…)
+
 ## Ejecutar en local
 
 Para usar la app basta con el enlace de arriba. Esto es solo para quien quiera ejecutar o modificar
@@ -80,28 +99,7 @@ python app.py                       # arranca la app en http://127.0.0.1:8050
 python src/datos.py                 # (opcional) vuelve a descargar los datos actualizados
 ```
 
-## Plan de trabajo
-
-**Hecho**
-
-- [x] Elegir los indicadores y las fuentes de datos
-- [x] Descarga automática desde Eurostat y Banco Mundial
-- [x] Cálculo del índice con pesos ajustables
-- [x] App interactiva con ranking, mapa y perfil por país
-- [x] Despliegue en Render
-- [x] Mejoras de diseño: mapa interactivo, podio, perfiles de empresa
-- [x] Clustering de países y API REST
-
-**Próximos pasos**
-
-- [ ] Añadir más indicadores (fiscalidad, capital riesgo, conectividad 5G…) y ampliar a otros países de Europa
-- [ ] Usar varios años de datos para ver la evolución de cada país
-- [ ] Actualizar los datos automáticamente cada cierto tiempo
-- [ ] Comparar varios países a la vez
-- [ ] **Versión para personas**: el mismo enfoque para quien busca a qué país irse a trabajar o vivir
-  (salarios, coste de vida, vivienda, calidad de vida…)
-
-## Tests
+### Tests
 
 Los tests son pequeños programas que comprueban automáticamente que el cálculo del índice es correcto:
 que las notas van de 0 a 100, que en los costes el país más barato saca la mejor nota, que los pesos
