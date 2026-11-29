@@ -4,11 +4,21 @@ App interactiva que ordena los 27 países de la UE según lo atractivos que son 
 tecnológica. El usuario decide qué le importa más (talento, innovación, costes o entorno) y el
 ranking se recalcula al momento.
 
-Proyecto de *Desarrollo de Aplicaciones para la Visualización de Datos* (ICAI).
-
 **App desplegada:** https://tech-compass-cog9.onrender.com
 
-_(La versión gratuita de Render se duerme si nadie la usa: la primera carga puede tardar unos 50 segundos.)_
+## El problema
+
+Cuando una empresa tecnológica decide dónde abrir una oficina, un centro de I+D o un data center en
+Europa, tiene que comparar muchos factores a la vez: si hay talento para contratar, cuánto cuesta
+operar, cómo de digitalizado está el país o si es un entorno estable para invertir.
+
+Hoy esa información está **dispersa** en distintas fuentes oficiales (Eurostat, Banco Mundial…) y en
+unidades diferentes (porcentajes, euros por hora, índices…), lo que hace difícil compararla. Los
+rankings que ya existen dan **una única clasificación igual para todos**, aunque a una startup que
+busca programadores no le importa lo mismo que a una empresa que quiere reducir costes.
+
+**Tech Compass** reúne esos datos en un solo sitio y deja que cada empresa decida qué es importante
+para ella: el ranking se adapta a sus prioridades y explica por qué cada país queda donde queda.
 
 ## Objetivos
 
@@ -46,24 +56,33 @@ _(La versión gratuita de Render se duerme si nadie la usa: la primera carga pue
 
 ## Limitaciones de los datos
 
+No son errores, sino aspectos a tener en cuenta al interpretar los resultados. Algunos se recogen en
+los próximos pasos.
+
 - Se usa el **dato más reciente** de cada indicador, así que no todos son del mismo año (2024–2026).
   El precio de la luz de 2026 corresponde solo al primer semestre.
+- Los datos **no se actualizan solos**: se descargaron de las fuentes con `src/datos.py`. Cuando
+  Eurostat o el Banco Mundial publiquen datos nuevos, basta con volver a ejecutar ese script.
 - El **PIB per cápita** de Luxemburgo e Irlanda está inflado por la presencia de multinacionales,
   lo que les favorece en el pilar Entorno.
 - La normalización **min-max** es sensible a los valores extremos: un país muy alejado del resto
   comprime las notas de los demás.
 - Son 8 indicadores: es una aproximación, no un análisis exhaustivo de cada país.
 
-## Ejecutar
+## Ejecutar en local
+
+Para usar la app basta con el enlace de arriba. Esto es solo para quien quiera ejecutar o modificar
+el código en su ordenador:
 
 ```
-pip install -r requirements.txt
-python app.py
+pip install -r requirements.txt     # instala las librerías necesarias
+python app.py                       # arranca la app en http://127.0.0.1:8050
+python src/datos.py                 # (opcional) vuelve a descargar los datos actualizados
 ```
-
-Para actualizar los datos: `python src/datos.py`
 
 ## Plan de trabajo
+
+**Hecho**
 
 - [x] Elegir los indicadores y las fuentes de datos
 - [x] Descarga automática desde Eurostat y Banco Mundial
@@ -72,12 +91,21 @@ Para actualizar los datos: `python src/datos.py`
 - [x] Despliegue en Render
 - [x] Mejoras de diseño: mapa interactivo, podio, perfiles de empresa
 - [x] Clustering de países y API REST
-- [ ] Añadir más indicadores y años
+
+**Próximos pasos**
+
+- [ ] Añadir más indicadores (fiscalidad, capital riesgo, conectividad 5G…) y ampliar a otros países de Europa
+- [ ] Usar varios años de datos para ver la evolución de cada país
+- [ ] Actualizar los datos automáticamente cada cierto tiempo
+- [ ] Comparar varios países a la vez
+- [ ] **Versión para personas**: el mismo enfoque para quien busca a qué país irse a trabajar o vivir
+  (salarios, coste de vida, vivienda, calidad de vida…)
 
 ## Tests
 
-Comprueban el cálculo del índice (notas de 0 a 100, inversión de los costes, efecto de los pesos y de
-quitar indicadores):
+Los tests son pequeños programas que comprueban automáticamente que el cálculo del índice es correcto:
+que las notas van de 0 a 100, que en los costes el país más barato saca la mejor nota, que los pesos
+cambian el ranking y que se pueden quitar indicadores. Están en `tests/test_indice.py` y se ejecutan con:
 
 ```
 pip install pytest
