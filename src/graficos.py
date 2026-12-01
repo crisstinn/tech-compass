@@ -223,3 +223,47 @@ def explicacion_podio(resultado, nombres, pilares):
                           f"{nombres[siguiente]}, que va justo detrás.")
         parrafos.append(html.P(frases))
     return parrafos
+
+
+def grafico_prediccion(resultado_pred, nombre_indicador, decimales):
+    """Línea con los datos reales (continua), la tendencia (gris) y la predicción (naranja discontinua)."""
+    serie, ajuste, pred = resultado_pred["serie"], resultado_pred["ajuste"], resultado_pred["prediccion"]
+    # La predicción empieza en el último dato real para que la línea quede unida
+    tramo = pd.concat([serie.tail(1), pred])
+    formato_hover = f"%{{x}}: %{{y:,.{decimales}f}}"
+    fig = go.Figure([
+        go.Scatter(x=ajuste["año"], y=ajuste["valor"], mode="lines", name="Tendencia (regresión lineal)",
+                   line=dict(color="#b8c2d0", width=2, dash="dot"), hoverinfo="skip"),
+        go.Scatter(x=serie["año"], y=serie["valor"], mode="lines+markers", name="Datos reales",
+                   line=dict(color=AZUL, width=3), marker=dict(size=8),
+                   hovertemplate=formato_hover + "<extra>Dato real</extra>"),
+        go.Scatter(x=tramo["año"], y=tramo["valor"], mode="lines+markers", name="Predicción",
+                   line=dict(color=NARANJA, width=3, dash="dash"), marker=dict(size=9, symbol="diamond"),
+                   hovertemplate=formato_hover + "<extra>Predicción</extra>"),
+    ])
+    fig.update_layout(height=360, margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=1.12),
+                      yaxis_title=nombre_indicador, xaxis=dict(dtick=1), hovermode="x unified")
+    return fig
+
+
+def texto_prediccion(resultado_pred, nombre_pais, nombre_indicador, decimales):
+    """Resumen en palabras de la predicción y de lo fiable que es la tendencia."""
+    serie, pred = resultado_pred["serie"], resultado_pred["prediccion"]
+    año_real, valor_real = int(serie["año"].iloc[-1]), serie["valor"].iloc[-1]
+    año_pred, valor_pred = int(pred["año"].iloc[-1]), pred["valor"].iloc[-1]
+    cambio = resultado_pred["cambio_anual"]
+    r2 = resultado_pred["r2"]
+    fiabilidad = "alta" if r2 >= 0.8 else "media" if r2 >= 0.5 else "baja"
+    direccion = "sube" if cambio > 0 else "baja"
+    return [
+        html.P([f"{nombre_indicador} en {nombre_pais}: ",
+                html.B(formato(valor_real, decimales)), f" en {año_real} → previsión de ",
+                html.B(formato(valor_pred, decimales), className="naranja"), f" en {año_pred}."]),
+        html.P(f"Desde {int(serie['año'].iloc[0])}, este indicador {direccion} de media "
+               f"{formato(abs(cambio), decimales)} por año."),
+        html.P([html.B(f"Fiabilidad de la tendencia: {fiabilidad} "), f"(R² = {formato(r2, 2)}). ",
+                "El R² mide cuánto se ajusta la recta a los datos: 1 = perfecto, 0 = nada."],
+               className="descripcion"),
+        html.P("Es una tendencia basada en los años anteriores, no una certeza: cambios bruscos "
+               "(crisis, nuevas leyes…) no se pueden prever.", className="descripcion"),
+    ]

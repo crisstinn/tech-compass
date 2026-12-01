@@ -12,9 +12,11 @@ from src.explicacion import explicacion_calculo
 from src.indice import calcular_indice
 from src.modelo import agrupar_paises
 from src.perfiles import PERFILES
+from src.prediccion import predecir
 
 # ---------- 1. Cargar los datos ----------
 datos = pd.read_csv("datos/datos.csv").set_index("pais")
+historico = pd.read_csv("datos/historico.csv")  # todos los años, para el modelo de predicción
 indicadores = pd.read_csv("datos/indicadores.csv")
 paises = pd.read_csv("datos/paises.csv")
 nombres = dict(zip(paises["codigo3"], paises["nombre"]))
@@ -47,7 +49,7 @@ def casillas(pilar):
 app = Dash(__name__, title="¿Dónde invertir en tecnología?")
 SIN_BARRA = {"displayModeBar": False}  # oculta la barra de herramientas de Plotly
 server = app.server  # lo necesita Render
-crear_api(server, datos, indicadores, nombres, PILARES)  # API REST en /api/...
+crear_api(server, datos, indicadores, nombres, PILARES, historico)  # API REST en /api/...
 
 OPCIONES_PAIS = [{"label": n, "value": c} for c, n in sorted(nombres.items(), key=lambda x: x[1])]
 
@@ -59,6 +61,7 @@ guia = html.Details([
         html.Li("Mira el ranking y el podio: las flechas ▲▼ indican cuántos puestos sube o baja "
                 "cada país respecto a darle el mismo peso a todo."),
         html.Li("Elige un país (o haz clic en el mapa) para ver en qué está por encima o por debajo de la media."),
+        html.Li("Abajo del todo, mira la predicción de cómo evolucionará el país en cada indicador."),
         html.Li("Descarga tus resultados en CSV con el botón de la derecha."),
     ]),
 ], className="guia")
@@ -137,6 +140,21 @@ app.layout = html.Div([
             html.Div(id="tabla-pais"),
         ], className="caja"),
     ], className="fila"),
+    # Predicción: cómo evolucionará el país elegido (regresión lineal)
+    html.Div([
+        html.Div([html.H3(id="titulo-prediccion"),
+                  html.Span("Indicador:", className="descripcion"),
+                  dcc.Dropdown(id="indicador-prediccion", value="especialistas_tic", clearable=False,
+                               className="selector-perfil",
+                               options=[{"label": n, "value": i} for i, n in zip(indicadores["id"], indicadores["nombre"])])],
+                 className="cabecera"),
+        html.P("Modelo de regresión lineal entrenado con los datos desde 2015: aprende la tendencia y la "
+               "prolonga 2 años. Cambia el país arriba o haciendo clic en el mapa.", className="descripcion"),
+        html.Div([
+            html.Div(dcc.Graph(id="grafico-prediccion", config=SIN_BARRA), className="grande"),
+            html.Div(id="texto-prediccion", className="texto-prediccion"),
+        ], className="fila fila-interna"),
+    ], className="caja", style={"marginTop": "20px"}),
     html.Footer(f"Fuentes: Eurostat y Banco Mundial (dato más reciente de cada indicador, años {AÑOS_DATOS}). "
                 "API con los resultados en /api/ranking.", className="pie"),
 ])
@@ -193,6 +211,24 @@ def actualizar(talento, innovacion, costes, entorno, ind_t, ind_i, ind_c, ind_e,
             titulo,
             graficos.tabla_pais(datos, indicadores, pais, nombres[pais]),
             graficos.explicacion_podio(resultado, nombres, PILARES))
+
+
+@app.callback(
+    Output("titulo-prediccion", "children"), Output("grafico-prediccion", "figure"),
+    Output("texto-prediccion", "children"),
+    Input("pais", "value"), Input("indicador-prediccion", "value"),
+)
+def actualizar_prediccion(pais, indicador):
+    """Entrena la regresión con la serie del país e indicador elegidos y dibuja la predicción."""
+    pais = pais or "ESP"
+    nombre_ind = indicadores.set_index("id").loc[indicador, "nombre"]
+    titulo = f"Predicción: ¿cómo evolucionará {nombres[pais]}?"
+    resultado = predecir(historico, pais, indicador)
+    if resultado is None:
+        return titulo, {}, html.P("No hay suficientes años de datos para predecir este indicador en este país.")
+    decimales = graficos.decimales_de(datos[indicador])
+    return (titulo, graficos.grafico_prediccion(resultado, nombre_ind, decimales),
+            graficos.texto_prediccion(resultado, nombres[pais], nombre_ind, decimales))
 
 
 @app.callback(

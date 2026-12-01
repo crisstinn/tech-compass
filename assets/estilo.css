@@ -71,3 +71,7 @@ a.ayuda:hover { text-decoration-color: currentColor; }
 .tabla th { text-align: left; color: #6b7a90; border-bottom: 2px solid #e6eaf0; padding: 6px; }
 .tabla td { border-bottom: 1px solid #eef1f5; padding: 6px; }
 .subtitulo-tabla { margin: 10px 0 0; }
+/* Caja de predicción */
+.fila-interna { margin-top: 0; }
+.texto-prediccion { flex: 0 0 340px; font-size: 14px; line-height: 1.5; }
+.naranja { color: #f2a541; }
