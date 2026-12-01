@@ -59,7 +59,8 @@ para ella: el ranking se adapta a sus prioridades y explica por qué cada país 
    hace la media de cada pilar y la media ponderada de los pilares con los pesos del usuario.
 3. **Modelo** (`src/modelo.py`): K-Means (scikit-learn) agrupa los países con un perfil parecido.
 4. **Predicción** (`src/prediccion.py`): regresión lineal (scikit-learn) entrenada con la serie de cada país
-   e indicador (X = año, y = valor). Prolonga la tendencia 2 años e indica su fiabilidad con el R².
+   e indicador (X = año, y = valor). Prolonga la tendencia 2 años e indica su fiabilidad con el R²
+   (va de 0 a 1 y mide cuánto se ajusta la recta a los datos: cuanto más cerca de 1, más fiable).
 5. **Perfiles** (`src/perfiles.py`): pesos predefinidos para cada tipo de empresa.
 6. **Gráficos** (`src/graficos.py`): ranking, mapa, podio, comparación y predicción (Plotly).
    La explicación "¿Cómo se calcula la nota?" está en `src/explicacion.py` y usa ejemplos con los datos reales.
