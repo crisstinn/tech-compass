@@ -35,6 +35,7 @@ para ella: el ranking se adapta a sus prioridades y explica por qué cada país 
 - [x] Despliegue en Render
 - [x] Mejoras de diseño: mapa interactivo, podio, perfiles de empresa
 - [x] Clustering de países y API REST
+- [x] Modelo de predicción de la evolución de cada país
 
 ## Funcionalidades
 
@@ -45,24 +46,29 @@ para ella: el ranking se adapta a sus prioridades y explica por qué cada país 
 - **Podio** con los tres mejores países y por qué se recomiendan (en qué destacan y en qué flojean).
 - **Mapa interactivo**: nota global, cada pilar o **grupos de países similares** (clustering K-Means).
 - **Comparación con la media de la UE** del país elegido (verde = mejor, rojo = peor).
+- **Predicción** de cómo evolucionará cada indicador del país elegido en los próximos 2 años (regresión lineal).
 - **Descarga** de los resultados en CSV con las preferencias elegidas.
 - **API REST** con los resultados en JSON.
 
 ## Cómo funciona
 
 1. **Datos** (`src/datos.py`): descarga 8 indicadores de Eurostat y del Banco Mundial
-   (lista en `datos/indicadores.csv`) y guarda el dato más reciente de cada país en `datos/datos.csv`.
+   (lista en `datos/indicadores.csv`) y guarda el dato más reciente de cada país en `datos/datos.csv`
+   y todos los años desde 2015 en `datos/historico.csv`.
 2. **Índice** (`src/indice.py`): pasa cada indicador a una nota de 0 a 100 (en los costes, más barato = mejor),
    hace la media de cada pilar y la media ponderada de los pilares con los pesos del usuario.
 3. **Modelo** (`src/modelo.py`): K-Means (scikit-learn) agrupa los países con un perfil parecido.
-4. **Perfiles** (`src/perfiles.py`): pesos predefinidos para cada tipo de empresa.
-5. **Gráficos** (`src/graficos.py`): ranking, mapa, podio y comparación (Plotly).
+4. **Predicción** (`src/prediccion.py`): regresión lineal (scikit-learn) entrenada con la serie de cada país
+   e indicador (X = año, y = valor). Prolonga la tendencia 2 años e indica su fiabilidad con el R².
+5. **Perfiles** (`src/perfiles.py`): pesos predefinidos para cada tipo de empresa.
+6. **Gráficos** (`src/graficos.py`): ranking, mapa, podio, comparación y predicción (Plotly).
    La explicación "¿Cómo se calcula la nota?" está en `src/explicacion.py` y usa ejemplos con los datos reales.
-6. **API REST** (`src/api.py`, Flask-RESTful):
+7. **API REST** (`src/api.py`, Flask-RESTful):
    - `GET /api/ranking` → ranking con pesos iguales
    - `GET /api/ranking/<perfil>` → ranking de un perfil (`startup`, `expansion`, `id`, `costes`, `talento`)
    - `GET /api/pais/<codigo>` → ficha de un país (por ejemplo `/api/pais/ESP`)
-7. **App** (`app.py`): diseño de la página y callbacks de Dash.
+   - `GET /api/prediccion/<codigo>/<indicador>` → predicción (por ejemplo `/api/prediccion/ESP/especialistas_tic`)
+8. **App** (`app.py`): diseño de la página y callbacks de Dash.
 
 ## Limitaciones de los datos
 
@@ -78,11 +84,14 @@ los próximos pasos.
 - La normalización **min-max** es sensible a los valores extremos: un país muy alejado del resto
   comprime las notas de los demás.
 - Son 8 indicadores: es una aproximación, no un análisis exhaustivo de cada país.
+- La **predicción** prolonga la tendencia de los últimos años: es una orientación, no una certeza.
+  No puede prever cambios bruscos (crisis, nuevas leyes…) y en indicadores que suben y bajan mucho,
+  como el precio de la luz, es poco fiable (R² bajo).
 
 ## Próximos pasos
 
 - Añadir más indicadores (fiscalidad, capital riesgo, conectividad 5G…) y ampliar a otros países de Europa
-- Usar varios años de datos para ver la evolución de cada país
+- Probar modelos de predicción más avanzados que la regresión lineal (por ejemplo, series temporales)
 - Actualizar los datos automáticamente cada cierto tiempo
 - Comparar varios países a la vez
 - **Versión para personas**: el mismo enfoque para quien busca a qué país irse a trabajar o vivir
@@ -103,7 +112,8 @@ python src/datos.py                 # (opcional) vuelve a descargar los datos ac
 
 Los tests son pequeños programas que comprueban automáticamente que el cálculo del índice es correcto:
 que las notas van de 0 a 100, que en los costes el país más barato saca la mejor nota, que los pesos
-cambian el ranking y que se pueden quitar indicadores. Están en `tests/test_indice.py` y se ejecutan con:
+cambian el ranking y que se pueden quitar indicadores. También comprueban que la predicción prolonga bien
+una tendencia. Están en `tests/test_indice.py` y `tests/test_prediccion.py` y se ejecutan con:
 
 ```
 pip install pytest
