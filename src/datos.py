@@ -1,7 +1,8 @@
 """Descarga los datos de Eurostat y del Banco Mundial.
 
-Para cada indicador de datos/indicadores.csv se pide el dato de los 27 países
-y se guarda el valor más reciente de cada país en datos/datos.csv.
+Para cada indicador de datos/indicadores.csv se pide el dato de los 27 países y se guardan:
+  - datos/datos.csv: el valor más reciente de cada país (lo que usa el índice).
+  - datos/historico.csv: todos los años desde 2015 (lo que usa el modelo de predicción).
 
 Ejecutar desde la carpeta del proyecto:   python src/datos.py
 """
@@ -54,6 +55,7 @@ def descargar_todo():
     indicadores = pd.read_csv("datos/indicadores.csv")
     paises = pd.read_csv("datos/paises.csv")
     tabla = pd.DataFrame({"pais": paises["codigo3"]})
+    historico = []
 
     for ind in indicadores.itertuples():
         print("Descargando", ind.nombre)
@@ -65,13 +67,19 @@ def descargar_todo():
         else:
             datos = descargar_banco_mundial(ind.codigo, filtros, list(paises["codigo3"]))
 
+        # Guardamos todos los años para el modelo de predicción
+        historico.append(datos.assign(indicador=ind.id)[["pais", "indicador", "año", "valor"]])
+
         # Nos quedamos con el dato más reciente de cada país
         ultimo = datos.sort_values("año").groupby("pais").last()
         tabla[ind.id] = tabla["pais"].map(ultimo["valor"])
         tabla["año_" + ind.id] = tabla["pais"].map(ultimo["año"])
 
     tabla.to_csv("datos/datos.csv", index=False)
-    print("Guardado en datos/datos.csv")
+    historico = pd.concat(historico)
+    historico = historico[historico["año"] >= 2015].dropna().sort_values(["indicador", "pais", "año"])
+    historico.to_csv("datos/historico.csv", index=False)
+    print("Guardado en datos/datos.csv y datos/historico.csv")
 
 
 if __name__ == "__main__":
