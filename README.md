@@ -75,7 +75,8 @@ para ella: el ranking se adapta a sus prioridades y explica por qué cada país 
 No son errores, sino aspectos a tener en cuenta al interpretar los resultados. Algunos se recogen en
 los próximos pasos.
 
-- Se usa el **dato más reciente** de cada indicador, así que no todos son del mismo año (2024–2026).
+- El ranking, el mapa, el podio y la comparación usan el **dato más reciente** de cada indicador, así que
+  no todos son del mismo año (2024–2026). Solo la predicción usa todos los años desde 2015.
   El precio de la luz de 2026 corresponde solo al primer semestre.
 - Los datos **no se actualizan solos**: se descargaron de las fuentes con `src/datos.py`. Cuando
   Eurostat o el Banco Mundial publiquen datos nuevos, basta con volver a ejecutar ese script.

@@ -148,14 +148,15 @@ app.layout = html.Div([
                                className="selector-perfil",
                                options=[{"label": n, "value": i} for i, n in zip(indicadores["id"], indicadores["nombre"])])],
                  className="cabecera"),
-        html.P("Modelo de regresión lineal entrenado con los datos desde 2015: aprende la tendencia y la "
-               "prolonga 2 años. Cambia el país arriba o haciendo clic en el mapa.", className="descripcion"),
+        html.P("A diferencia del resto de la app, que usa el dato más reciente, aquí se usan todos los años "
+               "desde 2015. Un modelo de regresión lineal aprende la tendencia y la prolonga 2 años. "
+               "Cambia el país arriba o haciendo clic en el mapa.", className="descripcion"),
         html.Div([
             html.Div(dcc.Graph(id="grafico-prediccion", config=SIN_BARRA), className="grande"),
             html.Div(id="texto-prediccion", className="texto-prediccion"),
         ], className="fila fila-interna"),
     ], className="caja", style={"marginTop": "20px"}),
-    html.Footer(f"Fuentes: Eurostat y Banco Mundial (dato más reciente de cada indicador, años {AÑOS_DATOS}). "
+    html.Footer(f"Fuentes: Eurostat y Banco Mundial (dato más reciente de cada indicador, años {AÑOS_DATOS}; la predicción usa todos los años desde 2015). "
                 "API con los resultados en /api/ranking.", className="pie"),
 ])
 
